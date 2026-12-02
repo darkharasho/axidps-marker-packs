@@ -18,6 +18,10 @@
     const note = $("note");
     const tabRepo = $("tab-repo");
     const tabInstalled = $("tab-installed");
+    const q = $("q");
+    const qClear = $("q-clear");
+    const chips = $("chips");
+    const sortRow = $("sortrow");
     const warn = (what, e) => console.warn("markers: " + what + ":", e && e.message ? e.message : e);
 
     const REFRESH_MS = 30 * 60 * 1000;
@@ -38,6 +42,8 @@
       importNote: "",
       importing: false,
       named: new Map(),   // id -> the `built` a rename was last tried for
+      query: "",          // the search, kept across tabs
+      sort: repo.normalizeSort(null), // the Repository tab's order (window settings)
     };
 
     // ---- the pack list ----
@@ -222,15 +228,9 @@
       return e;
     };
 
-    function hue(id) {
-      let h = 0;
-      for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
-      return h;
-    }
-
     function initial(name) {
       const m = /[\p{L}\p{N}]/u.exec(name || "");
-      return m ? m[0].toUpperCase() : "◆";
+      return m ? m[0].toUpperCase() : "#";
     }
 
     function indexingText(id) {
@@ -244,36 +244,36 @@
       const job = st.jobs.get(p.id);
       if (job) {
         const pct = Number.isFinite(job.total) && job.total > 0 ? Math.min(99, Math.floor(job.got / job.total * 100)) + "%" : "…";
-        const b = el("button", "gd-btn ghost", pct);
+        const b = el("button", "ghost", pct);
         b.disabled = true;
         return b;
       }
       if (st.removing.has(p.id)) {
-        const b = el("button", "gd-btn ghost", "Removing…");
+        const b = el("button", "ghost", "Removing…");
         b.disabled = true;
         return b;
       }
       let b;
       switch (r.state.action) {
         case "install":
-          b = el("button", "gd-btn", "Install");
+          b = el("button", "", "Install");
           b.disabled = !st.loaded;
           b.addEventListener("click", () => install(p));
           break;
         case "update":
-          b = el("button", "gd-btn pri", "Update");
+          b = el("button", "pri", "Update");
           b.disabled = !st.loaded;
           b.addEventListener("click", () => install(p));
           break;
         case "import":
-          b = el("button", "gd-btn ghost", "Import file…");
-          b.title = "Add the pack file once you have downloaded it";
+          b = el("button", "", "Import file…");
+          b.dataset.tip = "Add the pack file once you have downloaded it";
           b.disabled = !st.loaded;
           b.addEventListener("click", importFile);
           break;
         default:
-          b = el("button", st.confirm === p.id ? "gd-btn warn" : "gd-btn ghost", st.confirm === p.id ? "Remove?" : "Remove");
-          if (st.confirm === p.id) b.title = "Click again to remove the pack and its markers";
+          b = el("button", st.confirm === p.id ? "warn" : "", st.confirm === p.id ? "Remove?" : "Remove");
+          if (st.confirm === p.id) b.dataset.tip = "Click again to remove the pack and its markers";
           b.addEventListener("click", () => remove(p));
       }
       b.type = "button";
@@ -282,28 +282,34 @@
 
     function rowEl(r) {
       const p = r.pack;
-      const item = el("div", "gd-item");
-      const thumb = el("div", "gd-thumb", initial(p.name));
-      thumb.style.setProperty("--h", String(hue(p.id)));
-      item.appendChild(thumb);
-      const meta = el("div", "gd-meta");
+      const item = el("div", "item");
+      item.appendChild(el("div", "thumb", initial(p.name)));
+      const meta = el("div", "meta");
       const line = el("div");
-      line.appendChild(el("span", "gd-name", p.name));
-      if (r.state.badge) line.appendChild(el("span", r.state.badge === "Update" ? "gd-badge up" : "gd-badge", r.state.badge));
+      line.appendChild(el("span", "name", p.name));
+      if (r.state.badge) line.appendChild(el("span", r.state.badge === "Update" ? "badge up" : "badge", r.state.badge));
       meta.appendChild(line);
       const sub = [repo.metaLine(p) || (p.download ? "" : "Imported file"), indexingText(p.id)].filter((s) => s !== "");
-      if (sub.length) meta.appendChild(el("div", "gd-sub", sub.join(" · ")));
+      if (sub.length) {
+        // each part kept whole, so a long line wraps between parts
+        const line2 = el("div", "sub");
+        sub.join(" · ").split(" · ").forEach((part, i) => {
+          if (i) line2.appendChild(document.createTextNode(" · "));
+          line2.appendChild(el("span", "", part));
+        });
+        meta.appendChild(line2);
+      }
       const job = st.jobs.get(p.id);
       if (job) {
-        const bar = el("div", "gd-bar");
+        const bar = el("div", "progress");
         const fill = el("i");
         const f = Number.isFinite(job.total) && job.total > 0 ? Math.min(1, job.got / job.total) : 0;
         fill.style.setProperty("--p", (f * 100).toFixed(1) + "%");
         bar.appendChild(fill);
         meta.appendChild(bar);
       }
-      if (st.errors.has(p.id)) meta.appendChild(el("div", "gd-err", st.errors.get(p.id)));
-      else if (r.state.reason) meta.appendChild(el("div", "gd-why", r.state.reason));
+      if (st.errors.has(p.id)) meta.appendChild(el("div", "err", st.errors.get(p.id)));
+      else if (r.state.reason) meta.appendChild(el("div", "why", r.state.reason));
       item.appendChild(meta);
       item.appendChild(button(r));
       return item;
@@ -338,28 +344,124 @@
       const n = noteText();
       note.textContent = n;
       note.hidden = n === "";
-      const rows = repo.tabRows(st.tab, st.packs, st.installed, repo.ALLOWED_HOSTS);
+      renderSearch();
+      sortRow.hidden = st.tab !== "repo";
+      const opts = {sort: st.sort, query: st.query};
+      const rows = repo.tabRows(st.tab, st.packs, st.installed, repo.ALLOWED_HOSTS, opts);
+      const all = st.query.trim() === "" ? rows.length
+        : repo.tabRows(st.tab, st.packs, st.installed, repo.ALLOWED_HOSTS, {sort: st.sort}).length;
       const frag = document.createDocumentFragment();
       for (const r of rows) frag.appendChild(rowEl(r));
       if (!rows.length) {
-        const empty = el("div", "gd-empty");
-        if (st.tab === "installed") {
+        const empty = el("div", "empty");
+        if (all > 0) {
+          empty.appendChild(el("div", "", "No packs match \u201c" + st.query.trim() + "\u201d."));
+          const clear = el("button", "", "Clear search");
+          clear.type = "button";
+          clear.addEventListener("click", () => setQuery(""));
+          empty.appendChild(clear);
+        } else if (st.tab === "installed") {
           empty.appendChild(el("div", "", "No packs installed yet."));
-          empty.appendChild(el("div", "gd-dim", "Install one from Repository, or use Import file."));
+          empty.appendChild(el("div", "dim", "Install one from Repository, or use Import file."));
         } else if (st.repoState === "failed") {
           empty.appendChild(el("div", "", "Couldn't load the pack list."));
-          const retry = el("button", "gd-btn ghost", "Try again");
+          const retry = el("button", "", "Try again");
           retry.type = "button";
-          retry.style.marginTop = "8px";
           retry.addEventListener("click", loadRepo);
           empty.appendChild(retry);
         } else {
-          empty.appendChild(el("div", "gd-dim", "Loading the pack list…"));
+          empty.appendChild(el("div", "dim", "Loading the pack list…"));
         }
         frag.appendChild(empty);
       }
       list.replaceChildren(frag);
       $("import").disabled = st.importing || !st.loaded;
+      setStatus(statusText(rows.length, all));
+    }
+
+    // The search box, its clear button, and the category filters (a click puts the category in
+    // the search, as the overlay may not pass typing on to the window; a second click clears it).
+    let chipsKey = "";
+    function renderSearch() {
+      if (q.value !== st.query) q.value = st.query;
+      qClear.hidden = st.query === "";
+      const cats = repo.topCategories(st.packs, 8);
+      const key = JSON.stringify(cats);
+      if (key !== chipsKey) {
+        chipsKey = key;
+        const frag = document.createDocumentFragment();
+        for (const c of cats) {
+          const b = el("button", "", c);
+          b.type = "button";
+          b.dataset.cat = c;
+          b.addEventListener("click", () => setQuery(st.query.trim().toLowerCase() === c.toLowerCase() ? "" : c));
+          frag.appendChild(b);
+        }
+        chips.replaceChildren(frag);
+      }
+      chips.hidden = cats.length === 0;
+      const cur = st.query.trim().toLowerCase();
+      for (const b of chips.children) {
+        const on = b.dataset.cat.toLowerCase() === cur;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (!sortRow.firstChild) {
+        sortRow.appendChild(el("span", "lab", "Sort"));
+        for (const o of repo.SORTS) {
+          const b = el("button", "", o.label);
+          b.type = "button";
+          b.dataset.sort = o.id;
+          b.setAttribute("role", "radio");
+          b.addEventListener("click", () => setSort(o.id));
+          sortRow.appendChild(b);
+        }
+      }
+      for (const b of sortRow.querySelectorAll("button")) {
+        const on = b.dataset.sort === st.sort;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      }
+    }
+
+    function statusText(shown, all) {
+      if (st.tab === "repo" && !st.packs.length) return "";
+      const what = st.tab === "repo" ? (all === 1 ? "pack" : "packs") : "installed";
+      return (shown === all ? String(all) : shown + " of " + all) + " " + what;
+    }
+
+    let lastStatus = null;
+    function setStatus(text) {
+      if (text === lastStatus || !sdk.window || typeof sdk.window.setStatus !== "function") return;
+      lastStatus = text;
+      sdk.window.setStatus(text);
+    }
+
+    function setQuery(v) {
+      st.query = String(v || "").slice(0, 100);
+      list.scrollTop = 0;
+      render();
+    }
+
+    function setSort(id) {
+      const s = repo.normalizeSort(id);
+      if (s === st.sort) return;
+      st.sort = s;
+      list.scrollTop = 0;
+      if (sdk.settings && typeof sdk.settings.set === "function") {
+        const cur = typeof sdk.settings.get === "function" ? sdk.settings.get() : {};
+        sdk.settings.set(Object.assign({}, cur, {sort: s}));
+      }
+      render();
+    }
+
+    // The saved sort; only the first settings event counts (later ones are this window's own saves).
+    let settingsSeen = false;
+    function loadSettings(s) {
+      if (settingsSeen || !s || typeof s !== "object" || !("sort" in s)) return;
+      settingsSeen = true;
+      st.sort = repo.normalizeSort(s.sort);
+      render();
     }
 
     // ---- controls ----
@@ -376,6 +478,19 @@
       render();
     });
     $("import").addEventListener("click", importFile);
+    q.addEventListener("input", () => setQuery(q.value));
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && st.query !== "") {
+        e.preventDefault();
+        setQuery("");
+      }
+    });
+    qClear.addEventListener("click", () => {
+      setQuery("");
+      q.focus();
+    });
+    if (sdk.settings && typeof sdk.settings.get === "function") loadSettings(sdk.settings.get());
+    if (typeof sdk.on === "function") sdk.on("settings", loadSettings);
     $("close").addEventListener("click", () => {
       if (sdk.window && typeof sdk.window.close === "function") sdk.window.close();
     });

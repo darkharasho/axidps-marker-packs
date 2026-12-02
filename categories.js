@@ -268,6 +268,17 @@
     const list = $("list");
     const mapOnlyBtn = $("maponly");
     const foot = $("foottext");
+    // The map and counts go beside the title (window status); an axidps without it shows them at
+    // the bottom of the page instead.
+    const canStatus = !!sdk.window && typeof sdk.window.setStatus === "function";
+    $("foot").hidden = canStatus;
+    let lastFoot = null;
+    function showFooter(text) {
+      if (text === lastFoot) return;
+      lastFoot = text;
+      if (canStatus) sdk.window.setStatus(text);
+      else foot.textContent = text;
+    }
 
     const st = {
       packs: [],              // [{id, name, cats}] by name
@@ -408,12 +419,12 @@
     }
 
     function rowEl(r) {
-      const row = el("div", r.kind === "pack" ? "gd-ph" : r.kind === "sep" ? "gd-row gd-sep" : "gd-row");
+      const row = el("div", r.kind === "pack" ? "ph" : r.kind === "sep" ? "row sep" : "row");
       row.style.setProperty("--d", String(r.depth));
-      const chev = el("span", "gd-chev", r.hasKids ? (r.open ? "▼" : "▶") : "");
+      const chev = el("span", "chev" + (r.hasKids ? " kids" : "") + (r.hasKids && r.open ? " open" : ""));
       row.appendChild(chev);
       if (r.kind !== "sep") {
-        const cb = el("span", "gd-cb" + (r.state === "on" ? " on" : r.state === "part" ? " part" : ""));
+        const cb = el("span", "cb" + (r.state === "on" ? " on" : r.state === "part" ? " part" : ""));
         cb.setAttribute("role", "checkbox");
         cb.setAttribute("aria-checked", r.state === "on" ? "true" : r.state === "part" ? "mixed" : "false");
         cb.addEventListener("click", (ev) => {
@@ -422,12 +433,12 @@
         });
         row.appendChild(cb);
       }
-      row.appendChild(el("span", r.kind === "pack" ? "gd-n gd-title" : "gd-t", r.name));
+      row.appendChild(el("span", r.kind === "pack" ? "n" : "t", r.name));
       let k;
       if (r.kind === "pack") k = packCountText(r);
       else if (r.offSeason) k = "off-season";
       else k = countLabel(r.count);
-      row.appendChild(el("span", r.kind === "pack" ? "gd-c" : "gd-k", k));
+      row.appendChild(el("span", r.kind === "pack" ? "c" : "k", k));
       row.addEventListener("click", () => {
         if (r.hasKids) {
           const set = r.kind === "pack" ? st.closed : st.open;
@@ -451,16 +462,16 @@
       if (st.looks === null) return;
       const frag = document.createDocumentFragment();
       for (const r of themeRows(st.looks)) {
-        const line = el("div", "gd-look");
+        const line = el("div", "look");
         line.setAttribute("role", "radiogroup");
         line.setAttribute("aria-label", r.label);
-        line.appendChild(el("span", "gd-look-l", r.label));
-        const opts = el("div", "gd-look-opts");
+        line.appendChild(el("span", "look-l", r.label));
+        const opts = el("div", "look-opts");
         let name = "";
         for (const o of r.options) {
-          const b = el("button", "gd-look-o" + (o.img ? "" : " txt") + (o.on ? " on" : ""));
+          const b = el("button", "look-o" + (o.img ? "" : " txt") + (o.on ? " on" : ""));
           b.type = "button";
-          b.title = o.label;
+          if (o.img) b.dataset.tip = o.label;
           b.setAttribute("role", "radio");
           b.setAttribute("aria-checked", o.on ? "true" : "false");
           b.setAttribute("aria-label", r.label + ": " + o.label);
@@ -483,7 +494,7 @@
           if (o.on) name = o.label;
         }
         line.appendChild(opts);
-        line.appendChild(el("span", "gd-look-n", name));
+        line.appendChild(el("span", "look-n", name));
         frag.appendChild(line);
       }
       box.replaceChildren(frag);
@@ -512,22 +523,22 @@
       let section = null;
       for (const r of rows) {
         if (r.kind === "pack") {
-          if (section) frag.appendChild(el("div", "gd-orn"));
-          section = el("div", "gd-pack");
+          section = el("div", "pack");
           frag.appendChild(section);
         }
         section.appendChild(rowEl(r));
       }
       if (!st.packs.length) {
-        const empty = el("div", "gd-empty");
+        const empty = el("div", "empty");
         empty.appendChild(el("div", "", "No marker packs yet."));
-        empty.appendChild(el("div", "gd-dim", "Get some with Packs…"));
+        empty.appendChild(el("div", "dim", "Get some with Packs…"));
         frag.appendChild(empty);
       }
       list.replaceChildren(frag);
-      mapOnlyBtn.textContent = "This map only" + (st.mapOnly ? " ✓" : "");
+      const tick = mapOnlyBtn.querySelector(".cb");
+      if (tick) tick.classList.toggle("on", st.mapOnly);
       mapOnlyBtn.setAttribute("aria-pressed", st.mapOnly ? "true" : "false");
-      foot.textContent = footerText(st.status, mapName(st.map));
+      showFooter(footerText(st.status, mapName(st.map)));
     }
 
     // ---- controls ----

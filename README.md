@@ -9,7 +9,11 @@ or from a `.taco` / `.zip` file you already have.
 ## What it does
 
 - **Pack browser.** Lists the Blish HUD pack list, installs a pack in one click, and shows which
-  installed packs have an update. Remove a pack and its markers go with it.
+  installed packs have an update. Remove a pack and its markers go with it. Sort the list by most
+  downloaded (the default), recently updated or name, and narrow it with the search box or a
+  category button (Gathering, Raids, Festivals, ...).
+- **Your axidps theme.** The windows take the theme you picked in axidps (colours, font, corners,
+  compact mode, text size and the see-through background), so they sit with your other windows.
 - **Markers in the world.** Icons and trails of every pack you installed show on the map you are
   on, at the size and fade distance the pack asks for. Trails follow the ground.
 - **Categories.** One window lists every pack's category tree. Turn a category off and its whole
@@ -26,7 +30,7 @@ Pack images are a mix of sizes, styles and quality, so the plugin can draw marke
 three matching themes of its own. Icons and trails each take their own choice:
 
 - **Beacon** (the default): a coloured pin per kind of marker with a white symbol.
-- **Gilded**: a dark medallion with a gold rim and an ivory symbol, like the plugin's windows.
+- **Gilded**: a dark medallion with a gold rim and an ivory symbol.
 - **Glyph**: the symbol alone, outlined in the kind's colour.
 - **Pack**: the pack's own images, exactly as the pack draws them.
 
@@ -35,27 +39,31 @@ gathering, jumping puzzles and so on) and keeps the pack's image for anything el
 the pack turns or enlarges, and for invisible trigger points. On trails it replaces direction
 and plain trail textures, keeping the pack's colour, width and route; walls and effect textures
 (fire, water, glows) stay the pack's. Trails for travel on foot, by mount, gliding or a jumping
-puzzle get small badges along the way. Choose under the **Markers** window's header: the
+puzzle get small badges along the way. Choose at the top of the **Markers** window: the
 **Icons** and **Trails** rows; a click redraws at once and the choice is kept between sessions.
 
 ## Using it
 
-1. Open **Marker Packs** from the axidps hub and press **Install** on a pack. A pack is indexed once
+1. Open **Marker Packs** from the axidps hub and press **Install** on a pack. **Sort** puts the most
+   downloaded packs first; the search box matches a pack's name, author, description and
+   categories, on both tabs, and the category buttons under it fill it in with a click. A pack is indexed once
    it is downloaded; its markers show as soon as that finishes. A pack hosted somewhere the plugin
    can't reach says so and offers **Import file...**: download it yourself and pick it there.
 2. Open **Markers** to choose categories. Tick a box to show a category, untick to hide it and
-   everything under it. **Packs...** opens the browser again.
+   everything under it. **Packs...** opens the browser again. The map you are on, how many markers
+   show and how many you used today read beside the window's title.
 3. Walk up to a marker. Press **F** (the interact key) to use it: markers that hide on use
    disappear and stay hidden, daily and weekly ones come back after the reset (00:00 UTC daily,
    Monday 07:30 UTC weekly). The key also goes on to the game, so the game interacts as usual.
    Rebind it in the hub's hotkey list.
 
-The overlay only receives mouse clicks, so there is no text search; the lists scroll and fold.
+Typing in the search box needs the overlay to pass keys on to plugin windows; where it only
+passes mouse clicks, the category buttons and the sort still narrow and order the list.
 
 ## Options
 
 Beyond the key, the options are the icon and trail looks (see [Looks](#looks)). The window
-states (open or folded categories, "This map only") are remembered.
+states (open or folded categories, "This map only", the pack list's sort) are remembered.
 
 ## Permissions
 
@@ -95,4 +103,7 @@ this plugin only reads them. Credit and thanks to everyone who makes and shares 
 themes, layer building, the engine, the repository list) and the category tree.
 The theme art in `themes/` is rendered from SVG sources by `node dev/art/render.js`.
 `node dev/preview.js` writes stubbed pages `dev/preview-*.html` (ignored by git) for a look in a
-browser; the store images in `media/` were captured from them.
+browser: serve the folder (`python3 -m http.server`) and open `dev/preview-browser.html`,
+`dev/preview-categories.html` or `dev/preview-bubble.html`. Each shows the window in a mock axidps
+window with a switch for every axidps theme, the see-through background, compact mode and a
+larger text size. The store images in `media/` were captured from them.
