@@ -91,3 +91,143 @@
   border-bottom: 1px solid var(--gd-gold2);
   transform: rotate(45deg);
 }
+
+/* ---- Window furniture: the categories and pack browser windows. ---- */
+.gd-win {
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 1px #000, 0 12px 40px rgba(0, 0, 0, .6), inset 0 0 40px rgba(201, 164, 92, .05);
+}
+.gd-win button { font: inherit; cursor: pointer; }
+.gd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--gd-line);
+  background: linear-gradient(180deg, rgba(201, 164, 92, .14), rgba(201, 164, 92, 0));
+}
+.gd-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.15em;
+  font-weight: 600;
+  text-shadow: 0 1px 0 #000;
+}
+.gd-x {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--gd-dim);
+  line-height: 1;
+}
+.gd-x:hover { color: var(--gd-head); }
+.gd-head .gd-x { font-size: 1.2em; }
+.gd-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 164, 92, .5);
+  background: radial-gradient(circle, #5d4a2a, #211a10);
+  color: var(--gd-head);
+  font-size: 10px;
+}
+.gd-ico-head { width: 22px; height: 22px; }
+.gd-orn {
+  flex: none;
+  height: 1px;
+  margin: 0 14px;
+  background: linear-gradient(90deg, transparent, var(--gd-gold), transparent);
+}
+.gd-grow { flex: 1; min-width: 0; }
+
+.gd-tools { display: flex; gap: 6px; margin: 0 14px 6px; }
+.gd-tools-top { margin-top: 10px; }
+.gd-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--gd-gold2);
+  background: linear-gradient(#3a2e1c, #1d170e);
+  color: var(--gd-head);
+  font-size: .92em;
+  white-space: nowrap;
+}
+.gd-btn:hover { border-color: var(--gd-gold); }
+.gd-btn.pri {
+  background: linear-gradient(var(--gd-gold), var(--gd-gold2));
+  border-color: #e7c477;
+  color: #1a140c;
+  font-weight: 600;
+}
+.gd-btn.ghost {
+  background: transparent;
+  border-color: rgba(168, 156, 132, .35);
+  color: var(--gd-dim);
+}
+.gd-btn.ghost:hover { border-color: var(--gd-gold2); color: var(--gd-ink); }
+.gd-btn.ghost[aria-pressed="true"] { color: var(--gd-ink); }
+
+/* The category tree: a pack heading, then rows indented by --d. */
+.gd-list {
+  max-height: calc(520px * var(--text-scale, 1));
+  overflow-y: auto;
+  padding: 0 0 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gd-gold2) transparent;
+}
+.gd-pack { margin: 4px 10px 8px; }
+.gd-ph,
+.gd-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.gd-ph { padding: 6px; color: var(--gd-head); }
+.gd-ph .gd-n { flex: 1; min-width: 0; font-size: 1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-ph .gd-c { color: var(--gd-dim); font-size: .85em; white-space: nowrap; }
+.gd-row { padding: 4px 6px 4px calc(6px + var(--d, 0) * 18px); }
+.gd-row:hover,
+.gd-ph:hover { background: rgba(201, 164, 92, .10); }
+.gd-row .gd-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-row .gd-k { color: var(--gd-dim); font-size: .85em; white-space: nowrap; }
+.gd-sep { cursor: default; }
+.gd-sep .gd-t {
+  color: var(--gd-head);
+  font-family: var(--gd-serif);
+  font-size: .85em;
+  letter-spacing: .06em;
+}
+.gd-chev { flex: none; width: 10px; color: var(--gd-gold); font-size: 9px; }
+.gd-cb {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--gd-gold2);
+  background: rgba(0, 0, 0, .5);
+  color: #1a140c;
+  font-size: 10px;
+  line-height: 1;
+}
+.gd-cb:hover { border-color: var(--gd-gold); }
+.gd-cb.on { background: linear-gradient(#e7c477, #b08a43); border-color: #e7c477; }
+.gd-cb.on::after { content: "✓"; }
+.gd-cb.part::after { content: ""; width: 8px; height: 2px; background: var(--gd-gold); }
+.gd-empty { padding: 14px; text-align: center; }
+
+.gd-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--gd-line);
+  color: var(--gd-dim);
+  font-size: .92em;
+}
+.gd-foot .gd-grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
