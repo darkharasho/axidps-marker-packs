@@ -28,6 +28,7 @@
       repoState: "",      // "" | "loading" | "stale" (showing the saved copy) | "failed" (nothing to show)
       repoAt: 0,          // when the list was last fetched or tried
       installed: {packs: {}},
+      loaded: false,      // installed.json and packs/ have been read once; Import and Install wait for it
       packFiles: [],      // names in packs/, for picking an import's number
       status: {},
       jobs: new Map(),    // id -> {got, total} while downloading
@@ -46,7 +47,8 @@
       st.repoState = "loading";
       render();
       if (!st.packs.length) {
-        const cache = await store.readJson(files, "repo-cache.json", null);
+        // only a cache: a read that fails just means fetching the list without it
+        const cache = await store.readJson(files, "repo-cache.json", null).catch(() => null);
         if (cache && Array.isArray(cache.entries)) st.packs = repo.normalizeRepo(cache.entries);
         render();
       }
@@ -82,20 +84,25 @@
       return job;
     }
 
+    // Throws if installed.json or packs/ can't be read (anything but "not found"), keeping the last.
     async function loadInstalled() {
       const inst = await store.readJson(files, "installed.json", null);
-      st.installed = inst && typeof inst === "object" ? inst : {packs: {}};
+      let names;
       try {
-        st.packFiles = (await files.list("packs")).filter((e) => !e.dir).map((e) => e.name);
-      } catch (_) {
-        st.packFiles = [];
+        names = (await files.list("packs")).filter((e) => !e.dir).map((e) => e.name);
+      } catch (e) {
+        if (!store.isNotFound(e)) throw e;
+        names = [];
       }
+      st.installed = inst && typeof inst === "object" ? inst : {packs: {}};
+      st.packFiles = names;
+      st.loaded = true;
     }
 
     // ---- actions ----
 
     async function install(pack) {
-      if (st.jobs.has(pack.id)) return;
+      if (!st.loaded || st.jobs.has(pack.id)) return;
       st.errors.delete(pack.id);
       st.jobs.set(pack.id, {got: 0, total: null});
       render();
@@ -153,7 +160,8 @@
 
     // Runs straight from the click: files.import needs a click just before.
     function importFile() {
-      if (st.importing) return;
+      // Before installed.json is read, the next import number isn't known: it could replace an import.
+      if (st.importing || !st.loaded) return;
       const n = repo.nextImportN(st.installed, st.packFiles);
       const id = "import-" + n;
       st.importing = true;
@@ -249,15 +257,18 @@
       switch (r.state.action) {
         case "install":
           b = el("button", "gd-btn", "Install");
+          b.disabled = !st.loaded;
           b.addEventListener("click", () => install(p));
           break;
         case "update":
           b = el("button", "gd-btn pri", "Update");
+          b.disabled = !st.loaded;
           b.addEventListener("click", () => install(p));
           break;
         case "import":
           b = el("button", "gd-btn ghost", "Import file…");
           b.title = "Add the pack file once you have downloaded it";
+          b.disabled = !st.loaded;
           b.addEventListener("click", importFile);
           break;
         default:
@@ -348,7 +359,7 @@
         frag.appendChild(empty);
       }
       list.replaceChildren(frag);
-      $("import").disabled = st.importing;
+      $("import").disabled = st.importing || !st.loaded;
     }
 
     // ---- controls ----

@@ -16,8 +16,8 @@ or from a `.taco` / `.zip` file you already have.
   subtree hides at once; your choices are kept between sessions. "This map only" hides categories
   with nothing on the map you are on.
 - **Pack behaviors.** Markers that hide when you use them (once, daily, weekly, per character or per
-  shard), markers that appear only for a profession, race, map type or festival, and markers tied
-  to an achievement you have not finished all work as the pack's author set them.
+  shard), markers that appear only for a profession, specialization, race, mount or festival, and
+  markers tied to an achievement you have not finished all work as the pack's author set them.
 - **Info bubble.** A marker with text shows it in a small bubble when you stand near it.
 
 ## Using it
@@ -45,7 +45,7 @@ only") are remembered.
 - `files`: the plugin's own folder holds the downloaded packs, their index, your category choices
   and which markers you have used. Import file uses the file picker for a pack you choose.
 - `position`: where you stand, to show markers near you and to trigger them.
-- `game`: the map, character and profession you are on, to pick the right markers and filters.
+- `game`: the map, shard, character and mount you are on, to pick the right markers and filters.
 - `build`: your character's build feed, for the profession and specialization filters packs use.
 - `gw2api`, with the GW2 API permissions `progression` and `characters`: a short-lived token made
   from your key (the plugin never sees the key itself). `progression` is read for achievement
@@ -59,7 +59,7 @@ Network hosts, and what each is for:
 | `mp-repo.blishhud.com` | The Blish HUD pack list (repository index) |
 | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Pack downloads hosted on GitHub, and their redirects |
 | `fast.farming-community.eu`, `moar-loot.web.app`, `www.heinze.fr`, `www.tekkitsworkshop.net`, `cap.blishhud.com` | Pack downloads hosted by those pack authors |
-| `api.guildwars2.com` | Achievement progress and character race, with your token |
+| `api.guildwars2.com` | Map names in the Markers window (no token); achievement progress and character race, with your token |
 
 A pack whose download lives on any other host isn't fetched; import it by hand instead. Nothing
 leaves your machine except these requests.

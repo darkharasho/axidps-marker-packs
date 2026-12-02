@@ -288,7 +288,6 @@
       const ps = inst && typeof inst.packs === "object" && inst.packs ? inst.packs : {};
       const key = JSON.stringify(ps);
       if (key === st.installedKey) return false;
-      st.installedKey = key;
       const out = [];
       for (const id of Object.keys(ps)) {
         const cats = await store.readJson(files, "index/" + id + "/cats.json", []);
@@ -296,6 +295,7 @@
       }
       out.sort((a, b) => a.name.localeCompare(b.name));
       st.packs = out;
+      st.installedKey = key; // only once every read worked, so a failed one is tried again
       return true;
     }
 
@@ -511,16 +511,24 @@
       poll().catch((e) => console.warn("markers:", e && e.message ? e.message : e)).then(() => { busy = false; });
     }
 
-    store.readJson(files, "choices.json", {}).then((c) => {
-      st.choices = {};
-      if (c && typeof c === "object" && !Array.isArray(c)) {
-        for (const k of Object.keys(c)) if (typeof c[k] === "boolean") st.choices[k] = c[k];
-      }
-      render();
-      tick();
-      setInterval(tick, 500);
-      document.addEventListener("visibilitychange", tick);
-    });
+    // No rows (so no clicks that save choices.json) until the saved choices are read; a read that
+    // fails for any reason but "not found" is tried again rather than taken as no choices.
+    function loadChoices() {
+      store.readJson(files, "choices.json", {}).then((c) => {
+        st.choices = {};
+        if (c && typeof c === "object" && !Array.isArray(c)) {
+          for (const k of Object.keys(c)) if (typeof c[k] === "boolean") st.choices[k] = c[k];
+        }
+        render();
+        tick();
+        setInterval(tick, 500);
+        document.addEventListener("visibilitychange", tick);
+      }, (e) => {
+        console.warn("markers: couldn't read choices:", e && e.message ? e.message : e);
+        setTimeout(loadChoices, 2000);
+      });
+    }
+    loadChoices();
     render();
   }
 })(typeof window === "object" ? window : this);
