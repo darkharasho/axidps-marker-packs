@@ -99,3 +99,94 @@ test("gilded_line_matches_beacon", () => {
   };
   assert.ok(Math.abs(line("gilded") - line("beacon")) < 0.01, `${line("gilded")} vs ${line("beacon")}`);
 });
+
+// ---------- Task 3: badges, trails ----------
+
+const zlib = require("zlib");
+
+// Minimal PNG reader for what rsvg-convert writes (8-bit RGBA, not interlaced).
+function readPng(file) {
+  const b = fs.readFileSync(file);
+  const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+  assert.strictEqual(b[24], 8, file + " bit depth");
+  assert.strictEqual(b[25], 6, file + " colour type RGBA");
+  const idat = [];
+  for (let p = 8; p < b.length;) {
+    const len = b.readUInt32BE(p), type = b.toString("latin1", p + 4, p + 8);
+    if (type === "IDAT") idat.push(b.subarray(p + 8, p + 8 + len));
+    p += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const bpp = 4, stride = w * bpp, px = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? px[y * stride + x - bpp] : 0;
+      const up = y ? px[(y - 1) * stride + x] : 0;
+      const ul = y && x >= bpp ? px[(y - 1) * stride + x - bpp] : 0;
+      let v = src[x];
+      if (f === 1) v += a;
+      else if (f === 2) v += up;
+      else if (f === 3) v += (a + up) >> 1;
+      else if (f === 4) {
+        const pp = a + up - ul, pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - ul);
+        v += pa <= pb && pa <= pc ? a : pb <= pc ? up : ul;
+      }
+      px[y * stride + x] = v & 255;
+    }
+  }
+  return {w, h, at: (x, y) => [...px.subarray((y * w + x) * 4, (y * w + x) * 4 + 4)]};
+}
+
+const THEME_FILES = KIND_IDS.concat(symbols.MODES.map((m) => "badge-" + m), ["trail", "trail-tint"]);
+
+test("every_theme_has_27_files_at_128", () => {
+  assert.strictEqual(THEME_FILES.length, 27);
+  for (const theme of frames.THEMES) {
+    for (const name of THEME_FILES) {
+      const f = path.join(root, "themes", theme, name + ".png");
+      assert.ok(fs.existsSync(f), f);
+      const b = fs.readFileSync(f);
+      assert.strictEqual(b.readUInt32BE(16), 128, f + " width");
+      assert.strictEqual(b.readUInt32BE(20), 128, f + " height");
+    }
+  }
+});
+
+test("trail_colour_has_every_theme", () => {
+  assert.deepStrictEqual(Object.keys(palette.TRAIL_COLOUR).sort(), [...frames.THEMES].sort());
+  for (const t of frames.THEMES) assert.match(palette.TRAIL_COLOUR[t], /^#[0-9a-f]{6}$/, t);
+});
+
+test("badges_and_trails_build_128_svg_documents", () => {
+  for (const theme of frames.THEMES) {
+    const docs = symbols.MODES.map((m) => frames.badge(theme, m))
+      .concat([frames.trail(theme, false), frames.trail(theme, true)]);
+    for (const svg of docs) assert.match(svg, /^<svg[^>]*width="128"[^>]*height="128"[^>]*viewBox="0 0 128 128"/, theme);
+  }
+});
+
+test("trail_tiles_repeat_seamlessly_along_x", () => {
+  // The last column must flow into the first: compare column 127 with column 0 on every row.
+  for (const theme of frames.THEMES) {
+    for (const name of ["trail", "trail-tint"]) {
+      const img = readPng(path.join(root, "themes", theme, name + ".png"));
+      let worst = 0;
+      for (let y = 0; y < img.h; y++) {
+        const a = img.at(0, y), b = img.at(img.w - 1, y);
+        for (let c = 0; c < 4; c++) worst = Math.max(worst, Math.abs(a[c] - b[c]));
+      }
+      assert.ok(worst <= 2, `${theme}/${name}.png seam differs by ${worst}`);
+    }
+  }
+});
+
+test("trail_tint_is_white_and_greys", () => {
+  for (const theme of frames.THEMES) {
+    const img = readPng(path.join(root, "themes", theme, "trail-tint.png"));
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+      const [r, g, b, a] = img.at(x, y);
+      if (a) assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 1, `${theme} (${x},${y}) ${r},${g},${b}`);
+    }
+  }
+});

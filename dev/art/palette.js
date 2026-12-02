@@ -82,4 +82,21 @@ const DARK_SCENE = "#18261c";
 const onDark = (c) => liftTo(c, DARK_SCENE, 4.5);
 const GLYPH_COLOUR = Object.fromEntries(Object.entries(KIND_COLOUR).map(([k, c]) => [k, onDark(c)]));
 
-module.exports = {KIND_COLOUR, GLYPH_COLOUR, DARK_SCENE, onDark, mix, lighten, darken, rgb, contrast};
+// Travel-mode badge colours (Beacon's disc, Glyph's ring and symbol): four clearly apart hues.
+// Mount matches the mount kind; the others are new so glide and jumping puzzle are not two blues.
+const MODE_COLOUR = {
+  foot: "#3d9a5f",
+  mount: KIND_COLOUR.mount,
+  glide: "#4a8fe0",
+  jp: "#9a5bd0",
+};
+
+// The colour baked into each theme's trail.png (used when a trail has no pack colour):
+// Beacon's ribbon, Gilded's gold, Glyph's chevrons. trail-tint.png carries no colour.
+const TRAIL_COLOUR = {
+  beacon: "#f0a032",
+  gilded: "#c9a45c",
+  glyph: "#4cc3e6",
+};
+
+module.exports = {KIND_COLOUR, MODE_COLOUR, TRAIL_COLOUR, GLYPH_COLOUR, DARK_SCENE, onDark, mix, lighten, darken, rgb, contrast};

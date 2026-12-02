@@ -104,16 +104,26 @@ const KIND_SYMBOL = {
   direction: `<path d="M64 20 L99 104 L64 86 L29 104 Z" ${F}/>`,
 };
 
+// Travel-mode badge symbols. Badges show at 18-40 px, so each is one bold silhouette (the boot
+// and its sole are two parts), all of about the same ink, and simpler than the kind symbols.
 const MODE_SYMBOL = {
-  // Two boot prints, walking up-right.
-  foot: `<g ${DOT}><ellipse cx="44" cy="66" rx="14" ry="21" transform="rotate(-12 44 66)"/>` +
-    '<ellipse cx="50" cy="102" rx="10" ry="10"/>' +
-    '<ellipse cx="84" cy="34" rx="14" ry="21" transform="rotate(-12 84 34)"/>' +
-    '<ellipse cx="88" cy="70" rx="10" ry="10"/></g>',
-  mount: HORSESHOE,
-  glide: GLIDER,
-  // Puzzle piece: jumping puzzle.
-  jp: '<path d="M24 42 H50 A14 14 0 1 1 74 42 H96 V64 A14 14 0 1 1 96 88 V110 H24 Z" transform="translate(-6 -4)"/>',
+  // A walking boot in profile, toe to the right: a tall shaft, the instep running down to a
+  // rounded toe, and a separate sole with a heel and an arch.
+  foot: `<path d="M38 16 H70 V54 C70 61 75 65 83 67 L100 71 C108 73 112 79 112 86 V90 H34 C34 66 36 40 38 16 Z" ${F}/>` +
+    `<path d="M34 99 H112 V102 C112 106 109 109 105 109 H80 C77 104 72 102 66 102 H64 V109 H38 C36 109 34 107 34 105 Z" ${F}/>`,
+  // A generic horse head in profile (no species features of any game mount): neck, two ears,
+  // long face to the muzzle, and an eye cut out.
+  mount: `<path fill-rule="evenodd" d="M36 110 C34 86 38 58 50 42 L48 18 L62 32 L68 18 L74 36 ` +
+    'C86 42 98 56 108 72 C112 79 108 86 100 86 C92 86 86 82 80 80 C76 90 74 100 76 110 Z ' +
+    `M72 50 a11 11 0 1 0 0.01 0 Z" ${F}/>`,
+  // A single swept wing, rising to the right, with three feather lobes on the trailing edge.
+  glide: '<path d="M16 84 C22 52 58 26 112 18 C108 34 98 44 86 50 C94 52 100 52 106 50 C98 62 86 68 72 68 ' +
+    `C78 72 84 74 90 74 C78 86 60 90 44 86 C36 92 24 92 16 84 Z" ${F}/>`,
+  // A figure in a star jump: head, a solid torso, both arms flung up, legs kicked apart.
+  jp: `<circle cx="64" cy="24" r="12" ${DOT}/>` +
+    `<path d="M59 44 H69 L68 72 H60 Z" ${F}/>` +
+    '<path d="M64 46 L44 38 L32 18"/><path d="M64 46 L84 38 L96 18"/>' +
+    '<path d="M64 72 L46 88 L36 108"/><path d="M64 72 L82 88 L92 108"/>',
 };
 
 // Wraps a fragment in the stroke system. `width` is in the fragment's 128 space.
