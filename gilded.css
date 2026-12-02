@@ -221,6 +221,64 @@
 .gd-cb.part::after { content: ""; width: 8px; height: 2px; background: var(--gd-gold); }
 .gd-empty { padding: 14px; text-align: center; }
 
+/* The look: an Icons and a Trails row, four small choices each; the chosen one wears the gold. */
+.gd-looks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 14px 10px;
+}
+.gd-look { display: flex; align-items: center; gap: 10px; }
+.gd-look-l {
+  flex: none;
+  width: 46px;
+  color: var(--gd-dim);
+  font-family: var(--gd-serif);
+  font-size: .78em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.gd-look-opts { display: flex; gap: 5px; }
+.gd-win .gd-look-o {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(168, 156, 132, .3);
+  background: radial-gradient(circle, #2b2418, #0e0b08 75%);
+  color: var(--gd-dim);
+}
+.gd-look-o img { width: 22px; height: 22px; opacity: .72; transition: opacity .12s; }
+.gd-win .gd-look-o.txt {
+  width: auto;
+  min-width: 40px;
+  padding: 0 8px;
+  font-family: var(--gd-serif);
+  font-size: .78em;
+  letter-spacing: .06em;
+}
+.gd-win .gd-look-o:hover { border-color: var(--gd-gold2); color: var(--gd-ink); }
+.gd-look-o:hover img,
+.gd-look-o.on img { opacity: 1; }
+.gd-win .gd-look-o.on {
+  border-color: var(--gd-gold);
+  box-shadow: 0 0 0 1px rgba(201, 164, 92, .3), inset 0 0 8px rgba(231, 196, 119, .22);
+  color: var(--gd-head);
+}
+.gd-look-n {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gd-dim);
+  font-size: .85em;
+}
+
 .gd-foot {
   display: flex;
   align-items: center;

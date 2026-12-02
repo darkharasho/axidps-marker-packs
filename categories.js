@@ -1,11 +1,13 @@
 // Marker Packs: the categories window. The pure parts (the tree's rows, toggling, counting) are
-// tested with node; the page part reads the index and status files and writes choices.json.
+// tested with node; the page part reads the index and status files and writes choices.json and
+// themes.json.
 // Loaded in a page it sets `markerCategories` and runs the window; under node it is the module's export.
 (function (root) {
   "use strict";
 
   const isNode = typeof module === "object" && module.exports;
   const filters = isNode ? require("./lib/filters.js") : root.markerFilters;
+  const themes = isNode ? require("./lib/themes.js") : root.markerThemes;
   const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 
   // ---- the category model ----
@@ -227,7 +229,27 @@
     return {next, changed};
   }
 
-  const api = {treeRows, toggle, countRecords, countLabel, footerText, builtChanges, model, stateOf, effective};
+  // ---- looks ----
+
+  const LOOK_ROWS = [["icons", "Icons"], ["trails", "Trails"]];
+  const LOOK_NAMES = {beacon: "Beacon", gilded: "Gilded", glyph: "Glyph", pack: "Pack"};
+
+  // The two theme rows of the window: each theme as a tiny preview (a waypoint for icons, the
+  // trail tile for trails), then Pack, which has no preview. `choice`: themes.json.
+  function themeRows(choice) {
+    const c = themes.normalize(choice);
+    return LOOK_ROWS.map(([row, label]) => ({
+      row, label,
+      options: themes.CHOICES.map((id) => ({
+        id,
+        label: LOOK_NAMES[id] || id,
+        img: id === "pack" ? null : row === "icons" ? themes.iconPath(id, "waypoint") : themes.trailPath(id, false),
+        on: c[row] === id,
+      })),
+    }));
+  }
+
+  const api = {themeRows, treeRows, toggle, countRecords, countLabel, footerText, builtChanges, model, stateOf, effective};
   if (isNode) {
     module.exports = api;
     return;
@@ -259,6 +281,7 @@
       mapOnly: true,
       open: new Set(),        // expanded categories
       closed: new Set(),      // collapsed packs (packs start expanded)
+      looks: null,            // themes.json, normalized; null until read
     };
     const mapNames = new Map(); // id -> name, or null once a fetch failed
 
@@ -355,6 +378,14 @@
         .catch((e) => console.warn("markers: couldn't save choices:", e && e.message ? e.message : e));
     }
 
+    function saveLooks() {
+      const snapshot = Object.assign({}, st.looks);
+      writing = writing
+        .then(() => store.writeJson(files, "themes.json", snapshot))
+        .then(() => store.postInbox(files, {type: "themes"}))
+        .catch((e) => console.warn("markers: couldn't save the look:", e && e.message ? e.message : e));
+    }
+
     // ---- drawing ----
 
     const el = (tag, cls, text) => {
@@ -410,6 +441,52 @@
         }
       });
       return row;
+    }
+
+    // The Icons and Trails rows: four choices each; a click applies at once.
+    function renderLooks() {
+      const box = $("looks");
+      if (!box) return;
+      box.hidden = st.looks === null;
+      if (st.looks === null) return;
+      const frag = document.createDocumentFragment();
+      for (const r of themeRows(st.looks)) {
+        const line = el("div", "gd-look");
+        line.setAttribute("role", "radiogroup");
+        line.setAttribute("aria-label", r.label);
+        line.appendChild(el("span", "gd-look-l", r.label));
+        const opts = el("div", "gd-look-opts");
+        let name = "";
+        for (const o of r.options) {
+          const b = el("button", "gd-look-o" + (o.img ? "" : " txt") + (o.on ? " on" : ""));
+          b.type = "button";
+          b.title = o.label;
+          b.setAttribute("role", "radio");
+          b.setAttribute("aria-checked", o.on ? "true" : "false");
+          b.setAttribute("aria-label", r.label + ": " + o.label);
+          if (o.img) {
+            const img = el("img");
+            img.src = o.img;
+            img.alt = "";
+            img.draggable = false;
+            b.appendChild(img);
+          } else {
+            b.textContent = o.label;
+          }
+          b.addEventListener("click", () => {
+            if (st.looks[r.row] === o.id) return;
+            st.looks = Object.assign({}, st.looks, {[r.row]: o.id});
+            saveLooks();
+            renderLooks();
+          });
+          opts.appendChild(b);
+          if (o.on) name = o.label;
+        }
+        line.appendChild(opts);
+        line.appendChild(el("span", "gd-look-n", name));
+        frag.appendChild(line);
+      }
+      box.replaceChildren(frag);
     }
 
     function flip(r) {
@@ -528,7 +605,20 @@
         setTimeout(loadChoices, 2000);
       });
     }
+    // The look: no rows to click until themes.json is read (a failed read, not "not found", is
+    // tried again rather than taken as the default and written over the player's choice).
+    function loadLooks() {
+      store.readJson(files, "themes.json", {}).then((c) => {
+        st.looks = themes.normalize(c);
+        renderLooks();
+      }, (e) => {
+        console.warn("markers: couldn't read the look:", e && e.message ? e.message : e);
+        setTimeout(loadLooks, 2000);
+      });
+    }
     loadChoices();
+    loadLooks();
     render();
+    renderLooks();
   }
 })(typeof window === "object" ? window : this);

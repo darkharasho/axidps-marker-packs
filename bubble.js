@@ -46,6 +46,8 @@
     now: () => Date.now(),
     show: draw,
     probe: window.markerProbe ? window.markerProbe.makeProbe() : undefined,
+    // The shipped theme art, copied into the plugin's files at start (world textures come from there).
+    fetchBytes: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }),
   });
 
   const quiet = (p) => {
