@@ -390,9 +390,11 @@
       st.status = status;
       if (ticks++ % 10 === 0) {
         const before = JSON.stringify(st.installed);
+        const wasLoaded = st.loaded;
         await writing;
         await loadInstalled();
-        if (JSON.stringify(st.installed) !== before) dirty = true;
+        // also on the first good read, which turns Import and Install on
+        if (JSON.stringify(st.installed) !== before || st.loaded !== wasLoaded) dirty = true;
       }
       await nameImports();
       if (dirty) render();
