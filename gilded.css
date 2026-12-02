@@ -231,3 +231,81 @@
   font-size: .92em;
 }
 .gd-foot .gd-grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- The pack browser: tabs, then a row per pack. ---- */
+.gd-tabs {
+  display: flex;
+  margin: 10px 14px 0;
+  border-bottom: 1px solid var(--gd-line);
+}
+.gd-win .gd-tab {
+  padding: 6px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--gd-dim);
+}
+.gd-win .gd-tab:hover { color: var(--gd-ink); }
+.gd-win .gd-tab.on { color: var(--gd-head); border-bottom-color: var(--gd-gold); }
+.gd-note {
+  margin: 8px 14px 0;
+  color: var(--gd-dim);
+  font-size: .85em;
+}
+.gd-items { max-height: calc(440px * var(--text-scale, 1)); }
+.gd-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(201, 164, 92, .12);
+}
+.gd-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gd-gold2);
+  box-shadow: inset 0 0 0 2px #000;
+  background: radial-gradient(circle, hsl(var(--h, 36), 40%, 25%), hsl(var(--h, 36), 40%, 7%));
+  color: var(--gd-head);
+  font-family: var(--gd-serif);
+  font-size: 22px;
+  text-shadow: 0 1px 0 #000;
+}
+.gd-meta { flex: 1; min-width: 0; }
+.gd-meta .gd-name { color: var(--gd-head); font-weight: 600; overflow-wrap: anywhere; }
+.gd-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #6fae6a;
+  color: #a9e0a4;
+  font-size: 10px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.gd-badge.up { border-color: #e7c477; color: var(--gd-head); }
+.gd-sub { margin-top: 2px; color: var(--gd-dim); font-size: .88em; }
+.gd-why { margin-top: 2px; color: var(--gd-dim); font-size: .85em; font-style: italic; }
+.gd-err { margin-top: 2px; color: #e0a08c; font-size: .85em; }
+.gd-bar {
+  width: 180px;
+  max-width: 100%;
+  height: 4px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--gd-line);
+  background: rgba(0, 0, 0, .5);
+}
+.gd-bar > i {
+  display: block;
+  height: 100%;
+  width: var(--p, 0%);
+  background: linear-gradient(90deg, var(--gd-gold2), #e7c477);
+}
+.gd-btn:disabled { cursor: default; }
+.gd-btn.warn { border-color: #b0644f; color: #e0a08c; background: transparent; }
