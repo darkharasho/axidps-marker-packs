@@ -45,6 +45,7 @@
     gw2,
     now: () => Date.now(),
     show: draw,
+    probe: window.markerProbe ? window.markerProbe.makeProbe() : undefined,
   });
 
   const quiet = (p) => {
