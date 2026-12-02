@@ -1,3 +1,4 @@
 .superpowers/
 dev/preview.html
 node_modules/
+dev/preview-*.html
