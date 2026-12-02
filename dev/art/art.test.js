@@ -70,23 +70,32 @@ test("glyph_has_no_plate_and_a_dark_halo", () => {
   assert.match(svg, /opacity="0\.7"/, "halo at 70%");
 });
 
-// WCAG relative luminance and contrast ratio.
-function luminance(hex) {
-  return palette.rgb(hex).map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  }).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
-}
-const contrast = (a, b) => {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-};
+test("contrast_matches_known_ratios", () => {
+  assert.strictEqual(palette.contrast("#ffffff", "#000000").toFixed(2), "21.00");
+  assert.strictEqual(palette.contrast("#000000", "#ffffff").toFixed(2), "21.00");
+  assert.strictEqual(palette.contrast("#777777", "#ffffff").toFixed(2), "4.48");
+  assert.strictEqual(palette.contrast("#2f7fd6", "#2f7fd6").toFixed(2), "1.00");
+});
 
 test("glyph_colours_read_on_the_dark_scene", () => {
   // The lighter (top) end of the sheet's dark scene; the halo carries the light scene.
   for (const k of KIND_IDS) {
     const c = palette.GLYPH_COLOUR[k] || "";
     assert.match(c, /^#[0-9a-f]{6}$/, k);
-    assert.ok(contrast(c, "#18261c") >= 4.5, `${k} ${c} contrast ${contrast(c, "#18261c").toFixed(2)}`);
+    const r = palette.contrast(c, "#18261c");
+    assert.ok(r >= 4.5, `${k} ${c} contrast ${r.toFixed(2)}`);
   }
+  // Spot checks: unchanged when already passing, lifted when not.
+  assert.strictEqual(palette.GLYPH_COLOUR.checkpoint, "#d99b14");
+  assert.strictEqual(palette.GLYPH_COLOUR.direction, "#578dc5");
+  assert.strictEqual(palette.GLYPH_COLOUR.finish, "#7e8b9c");
+});
+
+test("gilded_line_matches_beacon", () => {
+  const line = (theme) => {
+    const svg = frames.frame(theme, "chest", palette.KIND_COLOUR.chest, symbols.KIND_SYMBOL.chest);
+    const g = svg.match(/scale\(([\d.]+)\)[^>]*>\s*<g [^>]*stroke-width="([\d.]+)"/);
+    return Number(g[1]) * Number(g[2]);
+  };
+  assert.ok(Math.abs(line("gilded") - line("beacon")) < 0.01, `${line("gilded")} vs ${line("beacon")}`);
 });

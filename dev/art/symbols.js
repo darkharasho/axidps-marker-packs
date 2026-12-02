@@ -40,7 +40,7 @@ function sword() {
   const w = 8;
   const blade = [tip, at(tip, 16, w), at(guard, 0, w), at(guard, 0, -w), at(tip, 14, -w)];
   return `<path d="M${blade.map(pt).join(" L")} Z" ${DOT}/>` +
-    `<path d="M${pt(at(guard, 0, -18))} L${pt(at(guard, 0, 18))}"/>` +
+    `<path d="M${pt(at(guard, 0, -15))} L${pt(at(guard, 0, 15))}"/>` +
     `<path d="M${pt(guard)} L${pt(at(guard, 14, 0))}"/>` +
     `<circle cx="${at(guard, 22, 0)[0].toFixed(2)}" cy="${at(guard, 22, 0)[1].toFixed(2)}" r="8.5" ${DOT}/>`;
 }
@@ -86,8 +86,10 @@ const KIND_SYMBOL = {
   checkpoint: '<path d="M32 110 V18"/><path d="M32 22 H102 L88 44 L102 66 H32"/>',
   // Play triangle, nudged right so its centre of mass sits on the centre.
   start: '<path d="M45 25 L103 64 L45 103 Z"/>',
-  // Checkered flag.
-  finish: `<path d="M28 18 H54 V50 H28 Z M80 18 H108 V50 H80 Z M54 50 H80 V82 H54 Z" ${DOT}/>` +
+  // Checkered flag. The `counter` shape is invisible unless a theme fills it (Glyph's halo
+  // does, to give the open checks a dark ground).
+  finish: '<path class="counter" d="M28 18 H108 V82 H28 Z" fill="none" stroke="none"/>' +
+    `<path d="M28 18 H54 V50 H28 Z M80 18 H108 V50 H80 Z M54 50 H80 V82 H54 Z" ${DOT}/>` +
     '<path d="M28 110 V18"/><path d="M28 18 H108 V82 H28"/>',
   // Crossed swords.
   fight: `${SWORD}<g transform="matrix(-1 0 0 1 128 0)">${SWORD}</g>`,

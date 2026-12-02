@@ -79,6 +79,7 @@ function liftTo(c, bg, ratio) {
 // (#18261c, the lighter end of the sheet's forest night). Colours that already pass are unchanged.
 // KIND_COLOUR itself stays as is (it is Beacon's approved pin fill).
 const DARK_SCENE = "#18261c";
-const GLYPH_COLOUR = Object.fromEntries(Object.entries(KIND_COLOUR).map(([k, c]) => [k, liftTo(c, DARK_SCENE, 4.5)]));
+const onDark = (c) => liftTo(c, DARK_SCENE, 4.5);
+const GLYPH_COLOUR = Object.fromEntries(Object.entries(KIND_COLOUR).map(([k, c]) => [k, onDark(c)]));
 
-module.exports = {KIND_COLOUR, GLYPH_COLOUR, mix, lighten, darken, rgb, contrast};
+module.exports = {KIND_COLOUR, GLYPH_COLOUR, DARK_SCENE, onDark, mix, lighten, darken, rgb, contrast};

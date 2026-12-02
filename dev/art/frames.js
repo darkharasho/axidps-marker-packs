@@ -4,7 +4,7 @@
 "use strict";
 
 const {symbolGroup} = require("./symbols.js");
-const {lighten, darken, GLYPH_COLOUR} = require("./palette.js");
+const {lighten, darken, onDark} = require("./palette.js");
 
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -32,7 +32,7 @@ function pinPath(inset) {
   return `M${r2(cx + sx)} ${r2(sy)} ${right} ${tip} ${left} ${arc} Z`;
 }
 
-function beacon(kind, colour, symbolSvg) {
+function beacon(colour, symbolSvg) {
   const {cx, cy, tipY} = PIN;
   const s = BEACON_SYMBOL.scale;
   const rim = darken(colour, 0.32);
@@ -70,19 +70,23 @@ function beacon(kind, colour, symbolSvg) {
 // ---------- Gilded: a dark medallion with a gold rim, matching the plugin's Gilded windows ----------
 
 // Disc centred a touch up-left of the canvas centre, so the bottom-right shadow stays on canvas.
-const MEDAL = {cx: 63, cy: 63, R: 53, rim: 5, ring: 42};
-// 72% of Beacon's symbol scale. The stroke is set so the final line matches the other sets
-// optically (a little under Beacon's 6.4 px, because the symbol is smaller).
-const GILDED_SYMBOL = {scale: BEACON_SYMBOL.scale * 0.72, stroke: 14};
+// The ring sits just inside the rim (2.6 wide, inner edge at R42.2).
+const MEDAL = {cx: 63, cy: 63, R: 53, rim: 5, ring: 43.5};
+// 84% of Beacon's symbol scale: the largest that keeps every symbol inside the ring with a clear
+// gap (the widest, finish, reaches R~37.4; the ring's inner edge is at R42.2). The stroke is
+// derived so the final line equals Beacon's (scale x stroke = 6.4 px at 128).
+const BEACON_LINE = BEACON_SYMBOL.scale * BEACON_SYMBOL.stroke;
+const GILDED_SCALE = BEACON_SYMBOL.scale * 0.84;
+const GILDED_SYMBOL = {scale: GILDED_SCALE, stroke: BEACON_LINE / GILDED_SCALE};
 const GOLD = {hi: "#c9a45c", lo: "#8a6d36"};
 const FIELD = {hi: "#2a2118", lo: "#120e0a"};
 const IVORY = "#efe6d2";
 
-function gilded(kind, colour, symbolSvg) {
+function gilded(colour, symbolSvg) {
   const {cx, cy, R, rim, ring} = MEDAL;
   const s = GILDED_SYMBOL.scale;
   const inner = R - rim;
-  const accent = GLYPH_COLOUR[kind];
+  const accent = onDark(colour);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 <defs>
   <linearGradient id="gold" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
@@ -111,7 +115,7 @@ function gilded(kind, colour, symbolSvg) {
 <circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#field)"/>
 <circle cx="${cx}" cy="${cy}" r="${inner + 0.4}" fill="none" stroke="#0b0805" stroke-opacity="0.7" stroke-width="0.9"/>
 <circle cx="${cx}" cy="${cy}" r="${ring}" fill="none" stroke="${accent}" stroke-width="2.6"/>
-<g color="${IVORY}" filter="url(#glyph)" transform="translate(${cx} ${cy}) scale(${r2(s)}) translate(-64 -64)">${symbolGroup(symbolSvg, GILDED_SYMBOL.stroke)}</g>
+<g color="${IVORY}" filter="url(#glyph)" transform="translate(${cx} ${cy}) scale(${s.toFixed(4)}) translate(-64 -64)">${symbolGroup(symbolSvg, r2(GILDED_SYMBOL.stroke))}</g>
 </svg>
 `;
 }
@@ -121,14 +125,16 @@ function gilded(kind, colour, symbolSvg) {
 // Full 96 grid, 10 px stroke at 128, 3 px halo each side (so the halo is 16 wide).
 const GLYPH = {stroke: 10, halo: 3, haloColour: "#0b0b0b", haloOpacity: 0.7};
 
-function glyph(kind, colour, symbolSvg) {
-  const c = GLYPH_COLOUR[kind];
+function glyph(colour, symbolSvg) {
+  const c = onDark(colour);
   const sym = symbolGroup(symbolSvg, GLYPH.stroke);
   const haloW = GLYPH.stroke + 2 * GLYPH.halo;
   // The halo copy strokes every part, solid ones included (their own stroke="none" is overridden
-  // by the stylesheet), so dots and blades get the same 3 px edge as the lines.
+  // by the stylesheet), so dots and blades get the same 3 px edge as the lines. A symbol's
+  // invisible `counter` shape is filled by the halo only: it gives the flag a dark ground, so
+  // finish reads as a checker on any scene.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<style>.halo * { stroke: currentColor; stroke-width: ${haloW}px; }</style>
+<style>.halo * { stroke: currentColor; stroke-width: ${haloW}px; } .halo .counter { fill: currentColor; }</style>
 <defs>
   <linearGradient id="ink" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
     <stop offset="0" stop-color="${lighten(c, 0.2)}"/>
@@ -152,7 +158,7 @@ const THEMES = Object.keys(BUILDERS);
 function frame(theme, kind, colour, symbolSvg) {
   const b = BUILDERS[theme];
   if (!b) throw new Error("unknown theme: " + theme);
-  return b(kind, colour, symbolSvg);
+  return b(colour, symbolSvg);
 }
 
 module.exports = {THEMES, frame};
