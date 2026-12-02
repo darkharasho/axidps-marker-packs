@@ -359,7 +359,9 @@ function glyphTrail(tint) {
   const c = tint ? "#ffffff" : onDark(TRAIL_COLOUR.glyph);
   const hi = tint ? "#ffffff" : lighten(c, 0.2);
   const lo = tint ? grey(0.88) : c;
-  const sym = '<path d="M50 34 L78 64 L50 94"/>';
+  // One chevron per tile, centred and filling the height: arms end 18 px from each edge, enough
+  // for the line, halo and shadow, and it stays clear of the seam.
+  const sym = '<path d="M42 18 L85 64 L42 110"/>';
   const g = (attrs) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round" ${attrs}>${sym}</g>`;
   const haloW = GLYPH_TRAIL_STROKE + 2 * GLYPH.halo;
   return `${svgOpen}
