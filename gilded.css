@@ -1,0 +1,93 @@
+/* Marker Packs: the "Gilded Dark" look, shared by the plugin's windows.
+   Original CSS; fonts are the player's own (nothing is fetched).
+   The variables carry a gd- prefix because the axidps SDK sets its own theme variables
+   (--dim among them) on the page. */
+:root {
+  --gd-gold: #c9a45c;
+  --gd-gold2: #8a6d36;
+  --gd-ink: #efe6d2;
+  --gd-dim: #a89c84;
+  --gd-panel: rgba(16, 13, 10, .92);
+  --gd-line: rgba(201, 164, 92, .35);
+  --gd-head: #f3d999;
+  --gd-serif: Cinzel, "Trajan Pro", Georgia, serif;
+  --gd-bracket: 18px;
+}
+
+/* A dark panel with a 1px dark-gold border and bright-gold corner brackets top-left and bottom-right. */
+.gd-panel {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--gd-panel);
+  border: 1px solid var(--gd-gold2);
+  color: var(--gd-ink);
+}
+.gd-panel::before,
+.gd-panel::after {
+  content: "";
+  position: absolute;
+  width: var(--gd-bracket);
+  height: var(--gd-bracket);
+  pointer-events: none;
+}
+.gd-panel::before {
+  top: -2px;
+  left: -2px;
+  border-top: 2px solid var(--gd-gold);
+  border-left: 2px solid var(--gd-gold);
+}
+.gd-panel::after {
+  right: -2px;
+  bottom: -2px;
+  border-right: 2px solid var(--gd-gold);
+  border-bottom: 2px solid var(--gd-gold);
+}
+
+.gd-title {
+  font-family: var(--gd-serif);
+  color: var(--gd-head);
+  letter-spacing: .04em;
+}
+.gd-dim { color: var(--gd-dim); }
+.gd-rule { border: 0; border-top: 1px solid var(--gd-line); margin: 6px 0; }
+
+/* The info bubble: a panel with a small pointer centred under it. */
+.gd-bubble {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 8px;          /* room for the pointer */
+}
+.gd-bubble > .gd-panel {
+  padding: 8px 14px 9px;
+  min-width: 160px;
+  max-width: 380px;
+  text-align: center;
+}
+.gd-bubble .gd-title { font-size: 1.15em; line-height: 1.25; }
+.gd-bubble .gd-text {
+  margin-top: 4px;
+  line-height: 1.35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.gd-bubble .gd-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--gd-line);
+  color: var(--gd-dim);
+  font-size: .8em;
+  font-variant: small-caps;
+  letter-spacing: .06em;
+}
+.gd-bubble .gd-tail {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  margin-left: -6px;
+  background: var(--gd-panel);
+  border-right: 1px solid var(--gd-gold2);
+  border-bottom: 1px solid var(--gd-gold2);
+  transform: rotate(45deg);
+}
