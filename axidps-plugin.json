@@ -1,0 +1,32 @@
+{
+  "id": "darkharasho.markers",
+  "name": "Marker Packs",
+  "version": "0.1.0",
+  "author": "darkharasho",
+  "api": 1,
+  "permissions": ["world", "files", "position", "game", "build", "gw2api"],
+  "gw2api": ["progression", "characters"],
+  "network": [
+    "mp-repo.blishhud.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "fast.farming-community.eu",
+    "moar-loot.web.app",
+    "www.heinze.fr",
+    "www.tekkitsworkshop.net",
+    "cap.blishhud.com",
+    "api.guildwars2.com"
+  ],
+  "hotkeys": [
+    {"id": "interact", "name": "Interact with a marker", "default": "F", "passThrough": true}
+  ],
+  "windows": [
+    {"id": "categories", "title": "Markers", "entry": "categories.html",
+     "description": "turn marker categories on and off", "icon": "layers", "open": true},
+    {"id": "browser", "title": "Marker Packs", "entry": "browser.html",
+     "description": "find, install and update marker packs", "icon": "download"},
+    {"id": "bubble", "title": "Marker info", "entry": "bubble.html",
+     "description": "shows a marker's text in the world", "popup": true}
+  ]
+}

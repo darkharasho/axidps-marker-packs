@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="/_sdk/axidps.js"></script>
+<link rel="stylesheet" href="gilded.css">
+<style>
+  html, body { margin: 0; }
+  body { padding: 4px; min-width: 320px; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+</style>
+<div class="gd-panel gd-win">
+  <div class="gd-head">
+    <span class="gd-ico gd-ico-head">◆</span>
+    <h2 class="gd-title">Markers</h2>
+    <button class="gd-x" id="close" type="button" title="Close" aria-label="Close">✕</button>
+  </div>
+  <div class="gd-tools gd-tools-top">
+    <button class="gd-btn ghost" id="maponly" type="button" title="Hide categories with nothing on this map">This map only ✓</button>
+    <button class="gd-btn ghost" id="collapse" type="button">Collapse all</button>
+  </div>
+  <div class="gd-orn"></div>
+  <div class="gd-list" id="list"></div>
+  <div class="gd-foot">
+    <span class="gd-grow" id="foottext">No map · 0 shown · 0 done today</span>
+    <button class="gd-btn" id="packs" type="button" title="Find, install and update marker packs">Packs…</button>
+  </div>
+</div>
+<script src="lib/store.js"></script>
+<script src="lib/filters.js"></script>
+<script src="categories.js"></script>

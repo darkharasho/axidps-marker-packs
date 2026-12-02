@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<script src="/_sdk/axidps.js"></script>
+<link rel="stylesheet" href="gilded.css">
+<style>
+  html, body { margin: 0; }
+  body { padding: 4px; width: 420px; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+</style>
+<div class="gd-panel gd-win">
+  <div class="gd-head">
+    <span class="gd-ico gd-ico-head">⚜</span>
+    <h2 class="gd-title">Marker Packs</h2>
+    <button class="gd-x" id="close" type="button" title="Close" aria-label="Close">✕</button>
+  </div>
+  <div class="gd-tabs" role="tablist">
+    <button class="gd-tab on" id="tab-repo" type="button" role="tab">Repository</button>
+    <button class="gd-tab" id="tab-installed" type="button" role="tab">Installed · 0</button>
+  </div>
+  <div class="gd-note" id="note" hidden></div>
+  <div class="gd-list gd-items" id="list"></div>
+  <div class="gd-foot">
+    <span class="gd-grow">From the Blish HUD pack list</span>
+    <button class="gd-btn" id="import" type="button" title="Add a .taco or .zip pack from your PC">Import file…</button>
+  </div>
+</div>
+<script src="lib/store.js"></script>
+<script src="lib/repo.js"></script>
+<script src="browser.js"></script>
