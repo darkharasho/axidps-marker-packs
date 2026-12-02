@@ -4,7 +4,7 @@
 "use strict";
 
 const {symbolGroup} = require("./symbols.js");
-const {lighten, darken} = require("./palette.js");
+const {lighten, darken, GLYPH_COLOUR} = require("./palette.js");
 
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -67,7 +67,86 @@ function beacon(kind, colour, symbolSvg) {
 `;
 }
 
-const BUILDERS = {beacon};
+// ---------- Gilded: a dark medallion with a gold rim, matching the plugin's Gilded windows ----------
+
+// Disc centred a touch up-left of the canvas centre, so the bottom-right shadow stays on canvas.
+const MEDAL = {cx: 63, cy: 63, R: 53, rim: 5, ring: 42};
+// 72% of Beacon's symbol scale. The stroke is set so the final line matches the other sets
+// optically (a little under Beacon's 6.4 px, because the symbol is smaller).
+const GILDED_SYMBOL = {scale: BEACON_SYMBOL.scale * 0.72, stroke: 14};
+const GOLD = {hi: "#c9a45c", lo: "#8a6d36"};
+const FIELD = {hi: "#2a2118", lo: "#120e0a"};
+const IVORY = "#efe6d2";
+
+function gilded(kind, colour, symbolSvg) {
+  const {cx, cy, R, rim, ring} = MEDAL;
+  const s = GILDED_SYMBOL.scale;
+  const inner = R - rim;
+  const accent = GLYPH_COLOUR[kind];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+  <linearGradient id="gold" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+    <stop offset="0" stop-color="${GOLD.hi}"/>
+    <stop offset="1" stop-color="${GOLD.lo}"/>
+  </linearGradient>
+  <linearGradient id="bevel" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+    <stop offset="0" stop-color="#fff4d6" stop-opacity="0.75"/>
+    <stop offset="0.45" stop-color="#fff4d6" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="field" cx="0.42" cy="0.38" r="0.62">
+    <stop offset="0" stop-color="${FIELD.hi}"/>
+    <stop offset="1" stop-color="${FIELD.lo}"/>
+  </radialGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  <filter id="glyph" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1"/><feOffset dx="0.8" dy="1.2"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<circle cx="${cx}" cy="${cy}" r="${R}" transform="translate(2 3)" fill="#000" opacity="0.34" filter="url(#soft)"/>
+<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gold)"/>
+<circle cx="${cx}" cy="${cy}" r="${R - 0.6}" fill="none" stroke="url(#bevel)" stroke-width="1.2"/>
+<circle cx="${cx}" cy="${cy}" r="${R - 0.4}" fill="none" stroke="#2a1d0c" stroke-opacity="0.55" stroke-width="0.8"/>
+<circle cx="${cx}" cy="${cy}" r="${inner}" fill="url(#field)"/>
+<circle cx="${cx}" cy="${cy}" r="${inner + 0.4}" fill="none" stroke="#0b0805" stroke-opacity="0.7" stroke-width="0.9"/>
+<circle cx="${cx}" cy="${cy}" r="${ring}" fill="none" stroke="${accent}" stroke-width="2.6"/>
+<g color="${IVORY}" filter="url(#glyph)" transform="translate(${cx} ${cy}) scale(${r2(s)}) translate(-64 -64)">${symbolGroup(symbolSvg, GILDED_SYMBOL.stroke)}</g>
+</svg>
+`;
+}
+
+// ---------- Glyph: the bare symbol in the kind colour, over a dark halo ----------
+
+// Full 96 grid, 10 px stroke at 128, 3 px halo each side (so the halo is 16 wide).
+const GLYPH = {stroke: 10, halo: 3, haloColour: "#0b0b0b", haloOpacity: 0.7};
+
+function glyph(kind, colour, symbolSvg) {
+  const c = GLYPH_COLOUR[kind];
+  const sym = symbolGroup(symbolSvg, GLYPH.stroke);
+  const haloW = GLYPH.stroke + 2 * GLYPH.halo;
+  // The halo copy strokes every part, solid ones included (their own stroke="none" is overridden
+  // by the stylesheet), so dots and blades get the same 3 px edge as the lines.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<style>.halo * { stroke: currentColor; stroke-width: ${haloW}px; }</style>
+<defs>
+  <linearGradient id="ink" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+    <stop offset="0" stop-color="${lighten(c, 0.2)}"/>
+    <stop offset="0.55" stop-color="${c}"/>
+    <stop offset="1" stop-color="${c}"/>
+  </linearGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="0.7"/></filter>
+  <mask id="sym" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><g color="#ffffff">${sym}</g></mask>
+</defs>
+<g class="halo" color="#000" opacity="0.18" transform="translate(1.2 2)" filter="url(#soft)">${sym}</g>
+<g opacity="${GLYPH.haloOpacity}"><g class="halo" color="${GLYPH.haloColour}" filter="url(#feather)">${sym}</g></g>
+<rect width="128" height="128" fill="url(#ink)" mask="url(#sym)"/>
+</svg>
+`;
+}
+
+const BUILDERS = {beacon, gilded, glyph};
 const THEMES = Object.keys(BUILDERS);
 
 function frame(theme, kind, colour, symbolSvg) {

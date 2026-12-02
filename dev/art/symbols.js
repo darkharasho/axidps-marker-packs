@@ -62,7 +62,7 @@ const KIND_SYMBOL = {
   // Rhombus with a solid core: a fixed point you can travel to.
   waypoint: `<path d="M64 21 L107 64 L64 107 L21 64 Z"/><path d="M64 50 L78 64 L64 78 L50 64 Z" ${F}/>`,
   // Eye with a solid pupil.
-  vista: `<path d="M16 64 C34 34 94 34 112 64 C94 94 34 94 16 64 Z"/><circle cx="64" cy="64" r="13" ${F}/>`,
+  vista: `<path d="M16 64 C34 34 94 34 112 64 C94 94 34 94 16 64 Z"/><circle cx="64" cy="64" r="11" ${F}/>`,
   // Hexagon with an upward chevron (a skill gained).
   heropoint: '<path d="M64 19 L103 41.5 L103 86.5 L64 109 L25 86.5 L25 41.5 Z"/><path d="M46 74 L64 56 L82 74"/>',
   // Location pin with a hollow centre.
@@ -95,7 +95,7 @@ const KIND_SYMBOL = {
   // A key cap: "press to use".
   interact: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M42 24 H86 A18 18 0 0 1 104 42 V86 A18 18 0 0 1 86 104 H42 A18 18 0 0 1 24 86 V42 A18 18 0 0 1 42 24 Z ' +
     'M51 38 V90 H64 V69 H78 V58 H64 V50 H82 V38 Z"/>',
-  info: `<circle cx="64" cy="64" r="38"/><circle cx="64" cy="43" r="7" ${DOT}/><path d="M64 60 V90"/>`,
+  info: `<circle cx="64" cy="64" r="38"/><circle cx="64" cy="44" r="6.5" ${DOT}/><path d="M64 62.5 V86"/>`,
   // Shopping bag.
   vendor: '<path d="M31 48 H97 L101 104 H27 Z"/><path d="M50 60 V40 C50 30 56 24 64 24 C72 24 78 30 78 40 V60"/>',
   // Solid navigation arrowhead (heading), unlike jump's stroked arrow.
