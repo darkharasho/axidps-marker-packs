@@ -33,25 +33,24 @@ function star(cx, cy, R, r) {
 // One sword pointing up-right with its hilt at the lower left; mirror for the pair. The blade is
 // solid (no stroke) so two crossed blades stay two shapes at 22 px.
 function sword() {
-  const tip = [104, 24], guard = [44, 84];
+  const tip = [106, 22], guard = [42, 86];
   const d = [-Math.SQRT1_2, Math.SQRT1_2], n = [Math.SQRT1_2, Math.SQRT1_2];
   const at = (p, u, v) => [p[0] + d[0] * u + n[0] * v, p[1] + d[1] * u + n[1] * v];
   const pt = (p) => p[0].toFixed(2) + " " + p[1].toFixed(2);
-  const w = 5.5;
-  const blade = [tip, at(tip, 14, w), at(guard, 0, w), at(guard, 0, -w), at(tip, 14, -w)];
+  const w = 8;
+  const blade = [tip, at(tip, 16, w), at(guard, 0, w), at(guard, 0, -w), at(tip, 14, -w)];
   return `<path d="M${blade.map(pt).join(" L")} Z" ${DOT}/>` +
-    `<path d="M${pt(at(guard, 0, -15))} L${pt(at(guard, 0, 15))}"/>` +
-    `<path d="M${pt(guard)} L${pt(at(guard, 16, 0))}"/>` +
-    `<circle cx="${at(guard, 24, 0)[0].toFixed(2)}" cy="${at(guard, 24, 0)[1].toFixed(2)}" r="6.5" ${DOT}/>`;
+    `<path d="M${pt(at(guard, 0, -18))} L${pt(at(guard, 0, 18))}"/>` +
+    `<path d="M${pt(guard)} L${pt(at(guard, 14, 0))}"/>` +
+    `<circle cx="${at(guard, 22, 0)[0].toFixed(2)}" cy="${at(guard, 22, 0)[1].toFixed(2)}" r="8.5" ${DOT}/>`;
 }
 const SWORD = sword();
 
-// Glider canopy: a solid scalloped dome on riser lines over the pilot (reads as "descend by
-// canopy", never as a gem outline).
-const GLIDER = `<path d="M18 60 C18 32 40 16 64 16 C88 16 110 32 110 60 C102 54 90 54 83 60 C76 54 52 54 45 60 ` +
-  `C38 54 26 54 18 60 Z" ${F}/>` +
-  '<path d="M20 62 L58 98"/><path d="M108 62 L70 98"/>' +
-  `<circle cx="64" cy="102" r="9" ${DOT}/>`;
+// Glider: a broad swept wing over a hanging pilot. The wing is solid (it is one bar, as heavy as
+// a stroke pair), the hang line stroked, the pilot a solid dot well clear of the wing.
+const GLIDER = `<path d="M14 60 L64 38 L114 60 L64 52 Z" ${F}/>` +
+  '<path d="M64 54 V80"/>' +
+  `<circle cx="64" cy="94" r="12" ${DOT}/>`;
 
 // Horseshoe: a U whose arms bow out and turn back in to flat heels, with nail holes (so it is
 // neither a magnet nor a ring).
@@ -76,9 +75,9 @@ const KIND_SYMBOL = {
   // Leaf with a stem and midrib.
   gathering: '<path d="M36 92 C30 56 58 26 104 24 C104 70 74 98 36 92 Z"/><path d="M22 106 L76 52"/>',
   fishing: `<path d="M16 64 C32 38 68 36 88 58 L108 42 V86 L88 70 C68 92 32 90 16 64 Z"/><circle cx="38" cy="60" r="6" ${DOT}/>`,
-  // Spade, tilted.
-  dig: '<g transform="rotate(35 64 64)"><path d="M50 18 H78"/><path d="M64 18 V58"/>' +
-    `<path d="M42 58 H86 V78 C86 94 76 104 64 110 C52 104 42 94 42 78 Z" ${F}/></g>`,
+  // Spade, upright: a T grip, shaft and solid blade keep their silhouette at 22 px.
+  dig: '<path d="M47 18 H81"/><path d="M64 18 V58"/>' +
+    `<path d="M41 58 H87 V77 C87 93 77 103 64 109 C51 103 41 93 41 77 Z" ${F}/>`,
   // Generic horseshoe: any mount.
   mount: HORSESHOE,
   // Paraglider canopy with lines.
@@ -88,8 +87,8 @@ const KIND_SYMBOL = {
   // Play triangle, nudged right so its centre of mass sits on the centre.
   start: '<path d="M45 25 L103 64 L45 103 Z"/>',
   // Checkered flag.
-  finish: '<path d="M28 110 V18"/><path d="M28 22 H104 V78 H28"/>' +
-    `<path d="M28 22 H53 V50 H28 Z M78 22 H104 V50 H78 Z M53 50 H78 V78 H53 Z" ${F}/>`,
+  finish: `<path d="M28 18 H54 V50 H28 Z M80 18 H108 V50 H80 Z M54 50 H80 V82 H54 Z" ${DOT}/>` +
+    '<path d="M28 110 V18"/><path d="M28 18 H108 V82 H28"/>',
   // Crossed swords.
   fight: `${SWORD}<g transform="matrix(-1 0 0 1 128 0)">${SWORD}</g>`,
   collectible: `<path d="${star(64, 67, 49, 22)}"/>`,

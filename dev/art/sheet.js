@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const {execFileSync} = require("child_process");
+const crypto = require("crypto");
 const {KINDS} = require("./symbols.js");
 const {THEMES} = require("./frames.js");
 
@@ -16,16 +17,24 @@ const FONT = ["/usr/share/fonts/google-noto/NotoSans-Medium.ttf"].find((f) => fs
 const font = FONT ? ["-font", FONT] : [];
 
 const W = 900, H = 420, COLS = 7, CELL_W = 128, CELL_H = 140, HEAD = 44;
+// Calm game-like scenes: a vertical gradient (sky to ground) with a soft, low-contrast grey
+// texture laid over it. (Plain plasma: backgrounds render as rainbow noise and mislead.)
 const SCENES = [
-  {name: "light", plasma: "plasma:wheat-khaki", label: "#3a3222"},
-  {name: "dark", plasma: "plasma:#1c2a1e-#0b100c", label: "#d8d2c0"},
+  {name: "light", top: "#c9d6d8", bottom: "#d6bf8e", texture: 0.10, label: "#3a3222"},
+  {name: "dark", top: "#18261c", bottom: "#0a110c", texture: 0.06, label: "#d8d2c0"},
 ];
 
-function scene(s) {
-  const f = path.join(out, `scene-${s.name}.png`);
+// Cached per parameter set: the file name carries a hash of the scene and size, so editing a
+// scene rebuilds it.
+function scene(s, w = W, h = H) {
+  const key = crypto.createHash("sha1").update(JSON.stringify([s.top, s.bottom, s.texture, w, h])).digest("hex").slice(0, 10);
+  const f = path.join(out, `scene-${s.name}-${key}.png`);
   if (!fs.existsSync(f)) {
-    // Fixed seed so every sheet uses the same background.
-    execFileSync("magick", ["-seed", "7", "-size", `${W}x${H}`, s.plasma, "-blur", "0x6", f]);
+    const lo = (50 - s.texture * 50).toFixed(1), hi = (50 + s.texture * 50).toFixed(1);
+    execFileSync("magick", ["-size", `${w}x${h}`, `gradient:${s.top}-${s.bottom}`,
+      "(", "-seed", "7", "-size", `${w}x${h}`, "plasma:grey50-grey50", "-colorspace", "Gray",
+      "-blur", "0x10", "-auto-level", "+level", `${lo}%,${hi}%`, ")",
+      "-compose", "Overlay", "-composite", f]);
   }
   return f;
 }
@@ -54,7 +63,7 @@ function large(theme) {
   const dir = path.join(root, "themes", theme);
   const rows = SCENES.map((s) => {
     const f = path.join(out, `large-${theme}-${s.name}.png`);
-    execFileSync("magick", ["-size", `${COLS * 136}x${3 * 136}`, s.plasma, "-blur", "0x6",
+    execFileSync("magick", [scene(s, COLS * 136, 3 * 136),
       ...KINDS.flatMap((k, i) => [path.join(dir, k + ".png"), "-geometry",
         `+${(i % COLS) * 136 + 4}+${Math.floor(i / COLS) * 136 + 4}`, "-composite"]), f]);
     return f;
