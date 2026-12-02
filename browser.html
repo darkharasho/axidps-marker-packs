@@ -1,28 +1,30 @@
 <!doctype html>
 <meta charset="utf-8">
 <script src="/_sdk/axidps.js"></script>
-<link rel="stylesheet" href="gilded.css">
+<link rel="stylesheet" href="window.css">
 <style>
-  html, body { margin: 0; }
-  body { padding: 4px; width: 420px; box-sizing: border-box; }
-  [hidden] { display: none !important; }
+  body { width: calc(420px * var(--text-scale, 1)); padding: 8px 10px 10px; }
 </style>
-<div class="gd-panel gd-win">
-  <div class="gd-head">
-    <span class="gd-ico gd-ico-head">⚜</span>
-    <h2 class="gd-title">Marker Packs</h2>
-    <button class="gd-x" id="close" type="button" title="Close" aria-label="Close">✕</button>
+<div class="tools">
+  <div class="group" role="tablist">
+    <button class="on" id="tab-repo" type="button" role="tab">Repository</button>
+    <button id="tab-installed" type="button" role="tab">Installed · 0</button>
   </div>
-  <div class="gd-tabs" role="tablist">
-    <button class="gd-tab on" id="tab-repo" type="button" role="tab">Repository</button>
-    <button class="gd-tab" id="tab-installed" type="button" role="tab">Installed · 0</button>
-  </div>
-  <div class="gd-note" id="note" hidden></div>
-  <div class="gd-list gd-items" id="list"></div>
-  <div class="gd-foot">
-    <span class="gd-grow">From the Blish HUD pack list</span>
-    <button class="gd-btn" id="import" type="button" title="Add a .taco or .zip pack from your PC">Import file…</button>
-  </div>
+  <span class="sp"></span>
+  <button class="ghost x" id="close" type="button" data-tip="Close" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+</div>
+<div class="search">
+  <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4 14.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <input id="q" type="search" placeholder="Search packs, authors, categories" aria-label="Search packs" spellcheck="false" autocomplete="off">
+  <button class="ghost clear" id="q-clear" type="button" data-tip="Clear the search" aria-label="Clear the search" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+</div>
+<div class="chips" id="chips" hidden></div>
+<div class="sortrow" id="sortrow" role="radiogroup" aria-label="Sort by"></div>
+<div class="note" id="note" hidden></div>
+<div class="list packs" id="list"></div>
+<div class="foot">
+  <span class="grow">From the Blish HUD pack list</span>
+  <button id="import" type="button" data-tip="Add a .taco or .zip pack from your PC">Import file…</button>
 </div>
 <script src="lib/store.js"></script>
 <script src="lib/repo.js"></script>
