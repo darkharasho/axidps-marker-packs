@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const {treeRows, toggle, countRecords, countLabel, footerText, builtChanges} = require("./categories.js");
+const {treeRows, toggle, countRecords, countLabel, footerText, builtChanges, themeRows} = require("./categories.js");
 
 // cats.json entries for one pack, from [path, display, extra] triples; parents and children are filled in.
 function cats(list) {
@@ -152,4 +152,21 @@ test("built_changes_reload_packs", () => {
   assert.deepStrictEqual(r.changed, []);
   assert.deepStrictEqual(r.next, {t: 9});
   assert.deepStrictEqual(builtChanges({t: 9}, {}).changed, []);
+});
+
+test("theme_rows", () => {
+  const rows = themeRows({icons: "gilded", trails: "beacon"});
+  assert.deepStrictEqual(rows.map((r) => r.row), ["icons", "trails"]);
+  for (const r of rows) {
+    assert.deepStrictEqual(r.options.map((o) => o.id), ["beacon", "gilded", "glyph", "pack"]);
+    assert.deepStrictEqual(r.options.map((o) => o.label), ["Beacon", "Gilded", "Glyph", "Pack"]);
+    assert.strictEqual(r.options[3].img, null);
+  }
+  assert.deepStrictEqual(rows[0].options.map((o) => o.on), [false, true, false, false]);
+  assert.deepStrictEqual(rows[1].options.map((o) => o.on), [true, false, false, false]);
+  assert.strictEqual(rows[0].options[1].img, "themes/gilded/waypoint.png");
+  assert.strictEqual(rows[1].options[2].img, "themes/glyph/trail.png");
+  // Pack is a choice; anything unknown reads as the default
+  assert.deepStrictEqual(themeRows({icons: "pack", trails: "nope"}).map((r) => r.options.find((o) => o.on).id), ["pack", "beacon"]);
+  assert.deepStrictEqual(themeRows(null).map((r) => r.options.find((o) => o.on).id), ["beacon", "beacon"]);
 });

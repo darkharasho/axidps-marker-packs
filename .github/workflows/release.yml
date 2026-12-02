@@ -36,6 +36,7 @@ jobs:
         run: |
           zip -X -q marker-packs.zip axidps-plugin.json README.md LICENSE *.html *.js *.css -x '*.test.js'
           zip -X -q marker-packs.zip $(ls lib/*.js | grep -v '\.test\.js$')
+          zip -X -q -r marker-packs.zip themes -i '*.png'
 
       - name: Attach it to the release
         env:

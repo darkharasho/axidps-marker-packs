@@ -33,6 +33,7 @@ const data = {
   "index/t/meta.json": {maps: {50: {parts: 1}}},
   "index/t/m50.json": {pois, trails: [{c: "core.vistas", f: "x"}, {c: "core.vistas", f: "x"}]},
   "index/h/cats.json": [cat("a", "Timers", null)],
+  "themes.json": {icons: "gilded", trails: "beacon"},
   "status.json": {rev: 1, map: 50, shown: 470, doneToday: 31, indexing: null,
     packs: {t: {maps: {50: {icons: 190, trails: 2}}, built: 1}, h: {maps: {}, built: 1}}},
 };
