@@ -495,7 +495,7 @@
       if (sdk.window && typeof sdk.window.close === "function") sdk.window.close();
     });
 
-    // ---- polling status.json (and installed.json every 5 s) while the window is shown ----
+    // ---- polling status.json (and installed.json every 10th poll) while the page is shown ----
 
     let busy = false;
     let ticks = 0;
@@ -514,8 +514,12 @@
       await nameImports();
       if (dirty) render();
     }
+    // A page in the hub keeps running while the hub is closed: poll every 3 s unless a pack is
+    // downloading or being indexed (then every 0.5 s, for the progress).
+    let idle = 0;
     function tick() {
       if (busy || document.hidden) return;
+      if (!st.jobs.size && !(st.status && st.status.indexing) && idle++ % 6 !== 0) return;
       busy = true;
       poll().catch((e) => warn("poll", e)).then(() => { busy = false; });
     }
