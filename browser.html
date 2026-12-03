@@ -4,6 +4,9 @@
 <link rel="stylesheet" href="window.css">
 <style>
   body { width: calc(420px * var(--text-scale, 1)); padding: 8px 10px 10px; }
+  /* On the plugin's page in the hub: as wide as the page, and the hub has its own way out. */
+  body.axidps-page { width: auto; padding: 0 0 4px; }
+  body.axidps-page #close { display: none; }
 </style>
 <div class="tools">
   <div class="group" role="tablist">

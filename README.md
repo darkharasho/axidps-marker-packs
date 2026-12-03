@@ -8,7 +8,7 @@ or from a `.taco` / `.zip` file you already have.
 
 ## What it does
 
-- **Pack browser.** Lists the Blish HUD pack list, installs a pack in one click, and shows which
+- **Pack browser.** On the plugin's page in the axidps hub. Lists the Blish HUD pack list, installs a pack in one click, and shows which
   installed packs have an update. Remove a pack and its markers go with it. Sort the list by most
   downloaded (the default), recently updated or name, and narrow it with the search box or a
   category button (Gathering, Raids, Festivals, ...).
@@ -44,21 +44,19 @@ puzzle get small badges along the way. Choose at the top of the **Markers** wind
 
 ## Using it
 
-1. Open **Marker Packs** from the axidps hub and press **Install** on a pack. **Sort** puts the most
+1. Open the axidps hub, go to **Marker Packs** under Plugins and press **Install** on a pack. **Sort** puts the most
    downloaded packs first; the search box matches a pack's name, author, description and
    categories, on both tabs, and the category buttons under it fill it in with a click. A pack is indexed once
    it is downloaded; its markers show as soon as that finishes. A pack hosted somewhere the plugin
    can't reach says so and offers **Import file...**: download it yourself and pick it there.
 2. Open **Markers** to choose categories. Tick a box to show a category, untick to hide it and
-   everything under it. **Packs...** opens the browser again. The map you are on, how many markers
+   everything under it. **Packs...** opens the hub on Marker Packs' page (axidps 1.1.1 or later; before
+   that, open it from the hub yourself). The map you are on, how many markers
    show and how many you used today read beside the window's title.
 3. Walk up to a marker. Press **F** (the interact key) to use it: markers that hide on use
    disappear and stay hidden, daily and weekly ones come back after the reset (00:00 UTC daily,
    Monday 07:30 UTC weekly). The key also goes on to the game, so the game interacts as usual.
    Rebind it in the hub's hotkey list.
-
-Typing in the search box needs the overlay to pass keys on to plugin windows; where it only
-passes mouse clicks, the category buttons and the sort still narrow and order the list.
 
 ## Options
 
