@@ -313,7 +313,6 @@
       const cur = typeof sdk.settings.get === "function" ? sdk.settings.get() : {};
       sdk.settings.set(Object.assign({}, cur, {mapOnly: st.mapOnly, open, closed: [...st.closed].slice(0, 200)}));
     }
-    if (typeof sdk.on === "function") sdk.on("settings", loadSettings);
 
     // ---- reading ----
 
@@ -631,5 +630,8 @@
     loadLooks();
     render();
     renderLooks();
+    // Last: the SDK can hand over saved settings at once, and loadSettings renders, which needs
+    // everything above (el, rowEl, ...) to exist already.
+    if (typeof sdk.on === "function") sdk.on("settings", loadSettings);
   }
 })(typeof window === "object" ? window : this);
