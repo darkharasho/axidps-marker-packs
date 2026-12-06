@@ -31,7 +31,14 @@ button.warn { background: none; border-color: var(--bad); color: var(--bad); }
 button.warn:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
 /* The window's own close (the host's title bar has none for plugin windows). */
 button.x, .search .clear { display: grid; place-items: center; }
-button.x svg, .search .clear svg { width: calc(10px * var(--text-scale, 1)); height: calc(10px * var(--text-scale, 1)); }
+/* Icons are CSS shapes, not inline SVG: the game's overlay draws inline SVG as a separate image,
+   where currentColor is black, so an SVG icon wouldn't follow the theme's text colour. */
+.glyph-x { position: relative; display: block; width: calc(10px * var(--text-scale, 1)); height: calc(10px * var(--text-scale, 1)); }
+.glyph-x::before, .glyph-x::after {
+  content: ""; position: absolute; left: -10%; top: 50%; width: 120%; height: 1.5px; margin-top: -0.75px;
+  background: currentColor; border-radius: 1px; transform: rotate(45deg);
+}
+.glyph-x::after { transform: rotate(-45deg); }
 button.x { height: calc(20px * var(--text-scale, 1) + 2 * var(--bw, 1px)); padding: 0 6px; }
 
 .tools { display: flex; align-items: center; gap: 4px; }
@@ -72,8 +79,17 @@ button.x { height: calc(20px * var(--text-scale, 1) + 2 * var(--bw, 1px)); paddi
   left: 8px;
   width: calc(12px * var(--text-scale, 1));
   height: calc(12px * var(--text-scale, 1));
+  display: block;
   color: var(--faint);
   pointer-events: none;
+}
+.search .ico::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 66%; height: 66%;
+  box-sizing: border-box; border: 1.6px solid currentColor; border-radius: 50%;
+}
+.search .ico::after {
+  content: ""; position: absolute; right: 4%; bottom: 16%; width: 48%; height: 1.6px;
+  background: currentColor; border-radius: 1px; transform: rotate(45deg); transform-origin: right center;
 }
 .search input {
   flex: 1;

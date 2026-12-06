@@ -1,7 +1,7 @@
 {
   "id": "darkharasho.markers",
   "name": "Marker Packs",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": "darkharasho",
   "api": 1,
   "permissions": ["world", "files", "position", "game", "build", "gw2api"],
